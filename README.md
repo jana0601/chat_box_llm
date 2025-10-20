@@ -1,6 +1,12 @@
-# Chat Bot Interface
+# Chat Box LLM
 
-A modern, responsive chatbot interface built with Flask backend and vanilla JavaScript frontend.
+A modern, responsive chatbot interface built with Flask backend and vanilla JavaScript frontend, featuring AI-powered conversations with MicroLlama integration.
+
+![Chat Box Interface](interface.jpg)
+
+## Overview
+
+Chat Box LLM is a full-featured web application that provides an intelligent chat interface powered by local AI models. It offers both authenticated and simplified versions, making it perfect for personal use or integration into larger systems.
 
 ## Features
 
@@ -8,6 +14,7 @@ A modern, responsive chatbot interface built with Flask backend and vanilla Java
 - **Real-time Chat**: Interactive chat interface with message bubbles
 - **MicroLlama AI**: Powered by MicroLlama (300M parameters) for intelligent responses
 - **File Sharing**: Upload and download files with drag-and-drop support
+- **Document Analysis**: AI-powered analysis of uploaded documents (PDF, DOCX, TXT)
 - **Rich Text Support**: Emoji picker and typing indicators
 - **Message History**: Persistent storage of all conversations
 - **Responsive Design**: Mobile-friendly interface that works on all devices
@@ -26,8 +33,8 @@ A modern, responsive chatbot interface built with Flask backend and vanilla Java
 
 1. Clone the repository:
 ```bash
-git clone <repository-url>
-cd chat_box
+git clone https://github.com/jana0601/chat_box_llm.git
+cd chat_box_llm
 ```
 
 2. Install dependencies:
@@ -36,8 +43,15 @@ pip install -r requirements.txt
 ```
 
 3. Run the application:
+
+**Option A: Full-featured version with authentication**
 ```bash
 python app.py
+```
+
+**Option B: Simplified version without authentication**
+```bash
+python app_simple.py
 ```
 
 4. Open your browser and navigate to `http://localhost:5000`
