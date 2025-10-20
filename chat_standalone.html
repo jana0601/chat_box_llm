@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Bot - Standalone</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        /* Chat interface styles */
+        .chat-body {
+            background: #f0f2f5;
+            height: 100vh;
+            overflow: auto;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .status-indicator {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .status-indicator.online::before {
+            content: '●';
+            color: #4ade80;
+            margin-right: 8px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px 30px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .welcome-message h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            animation: messageSlide 0.3s ease-out;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 15px;
+        }
+
+        .bot-message {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .message-content {
+            max-width: 70%;
+            border-radius: 18px;
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        /* Bot messages - Left side with light background */
+        .bot-message .message-content {
+            background: #ffffff;
+            color: #333;
+            border: 1px solid #e1e5e9;
+            margin-left: 0;
+            margin-right: auto;
+        }
+
+        /* User messages - Right side with gradient background */
+        .user-message .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-left: auto;
+            margin-right: 0;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        /* Bot message header - left aligned */
+        .bot-message .message-header {
+            justify-content: flex-start;
+            gap: 10px;
+        }
+
+        /* User message header - right aligned */
+        .user-message .message-header {
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .username {
+            font-weight: 600;
+        }
+
+        /* Bot username styling */
+        .bot-message .username {
+            color: #667eea;
+        }
+
+        /* User username styling */
+        .user-message .username {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .timestamp {
+            font-size: 0.75rem;
+        }
+
+        .message-text {
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 0 30px 20px;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typingDot 1.4s infinite ease-in-out;
+        }
+
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typingDot {
+            0%, 80%, 100% {
+                transform: scale(0);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .typing-text {
+            color: #666;
+            font-style: italic;
+        }
+
+        .chat-input-area {
+            background: white !important;
+            border-top: 1px solid #e1e5e9 !important;
+            padding: 20px 30px !important;
+            position: relative !important;
+            z-index: 10 !important;
+            min-height: 80px !important;
+            height: auto !important;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            overflow: visible !important;
+        }
+
+        .input-container {
+            display: flex !important;
+            align-items: flex-end !important;
+            gap: 10px !important;
+            width: 100% !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+
+        .input-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            background: #f8f9fa;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-icon:hover {
+            background: #e9ecef;
+            transform: scale(1.05);
+        }
+
+        .message-input-container {
+            flex: 1 !important;
+            display: flex !important;
+            align-items: flex-end !important;
+            gap: 10px !important;
+            background: #f8f9fa !important;
+            border-radius: 25px !important;
+            padding: 8px 15px !important;
+            border: 2px solid #667eea !important;
+            transition: border-color 0.3s ease !important;
+            min-height: 50px !important;
+            height: auto !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            width: auto !important;
+        }
+
+        .message-input-container:focus-within {
+            border-color: #667eea;
+            background: white;
+        }
+
+        #messageInput {
+            flex: 1 !important;
+            border: none !important;
+            background: transparent !important;
+            resize: none !important;
+            outline: none !important;
+            font-size: 1rem !important;
+            line-height: 1.5 !important;
+            max-height: 120px !important;
+            min-height: 20px !important;
+            width: auto !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            display: block !important;
+        }
+
+        .send-btn {
+            width: auto !important;
+            padding: 8px 20px !important;
+            border-radius: 20px !important;
+            font-size: 0.9rem !important;
+            min-width: 60px !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            display: block !important;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white !important;
+            border: none !important;
+            cursor: pointer !important;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        /* File upload area */
+        .file-upload-area {
+            position: absolute;
+            bottom: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e1e5e9;
+            border-radius: 12px 12px 0 0;
+            padding: 20px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            z-index: 10;
+        }
+
+        .file-upload-area.active {
+            transform: translateY(0);
+        }
+
+        .file-drop-zone {
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-drop-zone:hover,
+        .file-drop-zone.drag-over {
+            background: rgba(102, 126, 234, 0.05);
+            border-color: #5a67d8;
+        }
+
+        .drop-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .drop-text p {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .drop-text small {
+            color: #666;
+        }
+
+        /* Emoji picker */
+        .emoji-picker {
+            position: absolute;
+            bottom: 100%;
+            right: 0;
+            background: white;
+            border: 1px solid #e1e5e9;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            z-index: 10;
+            max-width: 300px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .emoji-picker.active {
+            transform: translateY(0);
+        }
+
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 8px;
+        }
+
+        .emoji {
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 6px;
+            transition: background-color 0.2s ease;
+            text-align: center;
+        }
+
+        .emoji:hover {
+            background: #f8f9fa;
+        }
+
+        /* Error messages */
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 15px;
+            font-weight: 500;
+            animation: messageSlide 0.3s ease-out;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .chat-container {
+                height: 100vh;
+                border-radius: 0;
+            }
+            
+            .chat-header {
+                padding: 15px 20px;
+            }
+            
+            .chat-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .chat-messages {
+                padding: 15px 20px;
+            }
+            
+            .chat-input-area {
+                padding: 15px 20px;
+            }
+            
+            .message-content {
+                max-width: 85%;
+            }
+            
+            .emoji-picker {
+                max-width: 250px;
+            }
+            
+            .emoji-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .message-content {
+                max-width: 90%;
+                padding: 12px 16px;
+            }
+            
+            /* Maintain proper alignment on mobile */
+            .bot-message .message-content {
+                margin-left: 0;
+                margin-right: auto;
+            }
+            
+            .user-message .message-content {
+                margin-left: auto;
+                margin-right: 0;
+            }
+            
+            .input-actions {
+                gap: 5px;
+            }
+            
+            .btn-icon {
+                width: 35px;
+                height: 35px;
+                font-size: 1rem;
+            }
+            
+            .emoji-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+
+        /* Scrollbar styling */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body class="chat-body">
+    <div class="chat-container">
+        <!-- Header -->
+        <header class="chat-header">
+            <div class="header-left">
+                <h1>🤖 Chat Bot</h1>
+                <span class="status-indicator online">Online</span>
+            </div>
+            <div class="header-right">
+                <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+            </div>
+        </header>
+
+        <!-- Chat Messages Area -->
+        <div class="chat-messages" id="chatMessages">
+            <div class="welcome-message">
+                <h3>Welcome to Chat Bot!</h3>
+                <p>Start a conversation by typing a message below.</p>
+            </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <span class="typing-text">Bot is typing...</span>
+        </div>
+
+        <!-- Message Input Area -->
+        <div class="chat-input-area">
+            <div class="input-container">
+                <div class="input-actions">
+                    <button id="emojiBtn" class="btn-icon" title="Add Emoji">😊</button>
+                    <button id="fileBtn" class="btn-icon" title="Upload File">📎</button>
+                </div>
+                
+                <div class="message-input-container">
+                    <textarea 
+                        id="messageInput" 
+                        placeholder="Type your message here..." 
+                        rows="1"
+                        maxlength="1000"
+                    ></textarea>
+                    <button id="sendBtn" class="btn btn-primary send-btn">Send</button>
+                </div>
+            </div>
+            
+            <!-- File Upload Area -->
+            <div class="file-upload-area" id="fileUploadArea">
+                <div class="file-drop-zone" id="fileDropZone">
+                    <div class="drop-text">
+                        <span class="drop-icon">📁</span>
+                        <p>Drop files here or click to upload</p>
+                        <small>Max file size: 16MB</small>
+                    </div>
+                    <input type="file" id="fileInput" multiple style="display: none;">
+                </div>
+            </div>
+            
+            <!-- Emoji Picker -->
+            <div class="emoji-picker" id="emojiPicker">
+                <div class="emoji-grid">
+                    <span class="emoji" data-emoji="😀">😀</span>
+                    <span class="emoji" data-emoji="😃">😃</span>
+                    <span class="emoji" data-emoji="😄">😄</span>
+                    <span class="emoji" data-emoji="😁">😁</span>
+                    <span class="emoji" data-emoji="😆">😆</span>
+                    <span class="emoji" data-emoji="😅">😅</span>
+                    <span class="emoji" data-emoji="😂">😂</span>
+                    <span class="emoji" data-emoji="🤣">🤣</span>
+                    <span class="emoji" data-emoji="😊">😊</span>
+                    <span class="emoji" data-emoji="😇">😇</span>
+                    <span class="emoji" data-emoji="🙂">🙂</span>
+                    <span class="emoji" data-emoji="🙃">🙃</span>
+                    <span class="emoji" data-emoji="😉">😉</span>
+                    <span class="emoji" data-emoji="😌">😌</span>
+                    <span class="emoji" data-emoji="😍">😍</span>
+                    <span class="emoji" data-emoji="🥰">🥰</span>
+                    <span class="emoji" data-emoji="😘">😘</span>
+                    <span class="emoji" data-emoji="😗">😗</span>
+                    <span class="emoji" data-emoji="😙">😙</span>
+                    <span class="emoji" data-emoji="😚">😚</span>
+                    <span class="emoji" data-emoji="😋">😋</span>
+                    <span class="emoji" data-emoji="😛">😛</span>
+                    <span class="emoji" data-emoji="😝">😝</span>
+                    <span class="emoji" data-emoji="😜">😜</span>
+                    <span class="emoji" data-emoji="🤪">🤪</span>
+                    <span class="emoji" data-emoji="🤨">🤨</span>
+                    <span class="emoji" data-emoji="🧐">🧐</span>
+                    <span class="emoji" data-emoji="🤓">🤓</span>
+                    <span class="emoji" data-emoji="😎">😎</span>
+                    <span class="emoji" data-emoji="🤩">🤩</span>
+                    <span class="emoji" data-emoji="🥳">🥳</span>
+                    <span class="emoji" data-emoji="😏">😏</span>
+                    <span class="emoji" data-emoji="😒">😒</span>
+                    <span class="emoji" data-emoji="😞">😞</span>
+                    <span class="emoji" data-emoji="😔">😔</span>
+                    <span class="emoji" data-emoji="😟">😟</span>
+                    <span class="emoji" data-emoji="😕">😕</span>
+                    <span class="emoji" data-emoji="🙁">🙁</span>
+                    <span class="emoji" data-emoji="☹️">☹️</span>
+                    <span class="emoji" data-emoji="😣">😣</span>
+                    <span class="emoji" data-emoji="😖">😖</span>
+                    <span class="emoji" data-emoji="😫">😫</span>
+                    <span class="emoji" data-emoji="😩">😩</span>
+                    <span class="emoji" data-emoji="🥺">🥺</span>
+                    <span class="emoji" data-emoji="😢">😢</span>
+                    <span class="emoji" data-emoji="😭">😭</span>
+                    <span class="emoji" data-emoji="😤">😤</span>
+                    <span class="emoji" data-emoji="😠">😠</span>
+                    <span class="emoji" data-emoji="😡">😡</span>
+                    <span class="emoji" data-emoji="🤬">🤬</span>
+                    <span class="emoji" data-emoji="🤯">🤯</span>
+                    <span class="emoji" data-emoji="😳">😳</span>
+                    <span class="emoji" data-emoji="🥵">🥵</span>
+                    <span class="emoji" data-emoji="🥶">🥶</span>
+                    <span class="emoji" data-emoji="😱">😱</span>
+                    <span class="emoji" data-emoji="😨">😨</span>
+                    <span class="emoji" data-emoji="😰">😰</span>
+                    <span class="emoji" data-emoji="😥">😥</span>
+                    <span class="emoji" data-emoji="😓">😓</span>
+                    <span class="emoji" data-emoji="🤗">🤗</span>
+                    <span class="emoji" data-emoji="🤔">🤔</span>
+                    <span class="emoji" data-emoji="🤭">🤭</span>
+                    <span class="emoji" data-emoji="🤫">🤫</span>
+                    <span class="emoji" data-emoji="🤥">🤥</span>
+                    <span class="emoji" data-emoji="😶">😶</span>
+                    <span class="emoji" data-emoji="😐">😐</span>
+                    <span class="emoji" data-emoji="😑">😑</span>
+                    <span class="emoji" data-emoji="😬">😬</span>
+                    <span class="emoji" data-emoji="🙄">🙄</span>
+                    <span class="emoji" data-emoji="😯">😯</span>
+                    <span class="emoji" data-emoji="😦">😦</span>
+                    <span class="emoji" data-emoji="😧">😧</span>
+                    <span class="emoji" data-emoji="😮">😮</span>
+                    <span class="emoji" data-emoji="😲">😲</span>
+                    <span class="emoji" data-emoji="🥱">🥱</span>
+                    <span class="emoji" data-emoji="😴">😴</span>
+                    <span class="emoji" data-emoji="🤤">🤤</span>
+                    <span class="emoji" data-emoji="😪">😪</span>
+                    <span class="emoji" data-emoji="😵">😵</span>
+                    <span class="emoji" data-emoji="🤐">🤐</span>
+                    <span class="emoji" data-emoji="🥴">🥴</span>
+                    <span class="emoji" data-emoji="🤢">🤢</span>
+                    <span class="emoji" data-emoji="🤮">🤮</span>
+                    <span class="emoji" data-emoji="🤧">🤧</span>
+                    <span class="emoji" data-emoji="😷">😷</span>
+                    <span class="emoji" data-emoji="🤒">🤒</span>
+                    <span class="emoji" data-emoji="🤕">🤕</span>
+                    <span class="emoji" data-emoji="🤑">🤑</span>
+                    <span class="emoji" data-emoji="🤠">🤠</span>
+                    <span class="emoji" data-emoji="😈">😈</span>
+                    <span class="emoji" data-emoji="👿">👿</span>
+                    <span class="emoji" data-emoji="👹">👹</span>
+                    <span class="emoji" data-emoji="👺">👺</span>
+                    <span class="emoji" data-emoji="🤡">🤡</span>
+                    <span class="emoji" data-emoji="💩">💩</span>
+                    <span class="emoji" data-emoji="👻">👻</span>
+                    <span class="emoji" data-emoji="💀">💀</span>
+                    <span class="emoji" data-emoji="☠️">☠️</span>
+                    <span class="emoji" data-emoji="👽">👽</span>
+                    <span class="emoji" data-emoji="👾">👾</span>
+                    <span class="emoji" data-emoji="🤖">🤖</span>
+                    <span class="emoji" data-emoji="🎃">🎃</span>
+                    <span class="emoji" data-emoji="😺">😺</span>
+                    <span class="emoji" data-emoji="😸">😸</span>
+                    <span class="emoji" data-emoji="😹">😹</span>
+                    <span class="emoji" data-emoji="😻">😻</span>
+                    <span class="emoji" data-emoji="😼">😼</span>
+                    <span class="emoji" data-emoji="😽">😽</span>
+                    <span class="emoji" data-emoji="🙀">🙀</span>
+                    <span class="emoji" data-emoji="😿">😿</span>
+                    <span class="emoji" data-emoji="😾">😾</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Chat functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Standalone Chat.js loaded - DOM Content Loaded');
+            
+            const messageInput = document.getElementById('messageInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const chatMessages = document.getElementById('chatMessages');
+            const typingIndicator = document.getElementById('typingIndicator');
+            const emojiBtn = document.getElementById('emojiBtn');
+            const emojiPicker = document.getElementById('emojiPicker');
+            const logoutBtn = document.getElementById('logoutBtn');
+            
+            // Debug: Check if elements exist
+            console.log('Message input element:', messageInput);
+            console.log('Send button element:', sendBtn);
+            console.log('Chat messages element:', chatMessages);
+            
+            if (!messageInput) {
+                console.error('ERROR: messageInput element not found!');
+                return;
+            }
+            if (!sendBtn) {
+                console.error('ERROR: sendBtn element not found!');
+                return;
+            }
+            
+            // Make sure input area is visible
+            const inputArea = document.querySelector('.chat-input-area');
+            if (inputArea) {
+                inputArea.style.display = 'block';
+                inputArea.style.visibility = 'visible';
+                inputArea.style.opacity = '1';
+                inputArea.style.height = 'auto';
+                inputArea.style.minHeight = '80px';
+                inputArea.style.background = 'white';
+                inputArea.style.borderTop = '1px solid #e1e5e9';
+                inputArea.style.padding = '20px 30px';
+                console.log('Input area made visible with forced styling');
+            } else {
+                console.error('ERROR: Input area element not found!');
+            }
+            
+            // Force input container visibility
+            const inputContainer = document.querySelector('.input-container');
+            if (inputContainer) {
+                inputContainer.style.display = 'flex';
+                inputContainer.style.visibility = 'visible';
+                inputContainer.style.opacity = '1';
+                console.log('Input container made visible');
+            }
+            
+            // Force message input container visibility
+            const messageInputContainer = document.querySelector('.message-input-container');
+            if (messageInputContainer) {
+                messageInputContainer.style.display = 'flex';
+                messageInputContainer.style.visibility = 'visible';
+                messageInputContainer.style.opacity = '1';
+                messageInputContainer.style.background = '#f8f9fa';
+                messageInputContainer.style.border = '2px solid #667eea';
+                messageInputContainer.style.borderRadius = '25px';
+                messageInputContainer.style.padding = '8px 15px';
+                messageInputContainer.style.minHeight = '50px';
+                console.log('Message input container made visible');
+            }
+            
+            // Force textarea visibility
+            if (messageInput) {
+                messageInput.style.display = 'block';
+                messageInput.style.visibility = 'visible';
+                messageInput.style.opacity = '1';
+                messageInput.style.width = 'auto';
+                messageInput.style.minHeight = '20px';
+                console.log('Textarea made visible');
+            }
+            
+            // Force send button visibility
+            if (sendBtn) {
+                sendBtn.style.display = 'block';
+                sendBtn.style.visibility = 'visible';
+                sendBtn.style.opacity = '1';
+                sendBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                sendBtn.style.color = 'white';
+                sendBtn.style.border = 'none';
+                sendBtn.style.borderRadius = '20px';
+                sendBtn.style.padding = '8px 20px';
+                console.log('Send button made visible');
+            }
+            
+            let isTyping = false;
+            let typingTimeout;
+
+            // Send message on button click
+            sendBtn.addEventListener('click', sendMessage);
+
+            // Send message on Enter key (but allow Shift+Enter for new line)
+            messageInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            // Auto-resize textarea
+            messageInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+                
+                // Handle typing indicator
+                handleTypingIndicator();
+            });
+
+            // Emoji picker
+            emojiBtn.addEventListener('click', function() {
+                emojiPicker.classList.toggle('active');
+            });
+
+            // Close emoji picker when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!emojiPicker.contains(e.target) && !emojiBtn.contains(e.target)) {
+                    emojiPicker.classList.remove('active');
+                }
+            });
+
+            // Emoji selection
+            emojiPicker.addEventListener('click', function(e) {
+                if (e.target.classList.contains('emoji')) {
+                    const emoji = e.target.dataset.emoji;
+                    messageInput.value += emoji;
+                    messageInput.focus();
+                    emojiPicker.classList.remove('active');
+                }
+            });
+
+            // Logout functionality
+            logoutBtn.addEventListener('click', function() {
+                if (confirm('Are you sure you want to logout?')) {
+                    alert('This is a standalone version - no actual logout needed!');
+                }
+            });
+
+            async function sendMessage() {
+                const content = messageInput.value.trim();
+                if (!content) return;
+
+                // Clear input and reset height
+                messageInput.value = '';
+                messageInput.style.height = 'auto';
+
+                // Add user message to chat immediately
+                addMessageToChat({
+                    content: content,
+                    is_bot: false,
+                    timestamp: new Date().toISOString(),
+                    username: 'You'
+                });
+
+                // Show typing indicator
+                showTypingIndicator();
+
+                // Simulate bot response
+                setTimeout(() => {
+                    hideTypingIndicator();
+                    
+                    // Add bot response to chat
+                    const botResponses = [
+                        "Hello! How can I help you today?",
+                        "That's interesting! Tell me more.",
+                        "I understand. What else would you like to know?",
+                        "Thanks for sharing that with me!",
+                        "I'm here to assist you with anything you need."
+                    ];
+                    
+                    const randomResponse = botResponses[Math.floor(Math.random() * botResponses.length)];
+                    
+                    addMessageToChat({
+                        content: randomResponse,
+                        is_bot: true,
+                        timestamp: new Date().toISOString(),
+                        username: 'Bot'
+                    });
+                }, 1500); // Simulate typing delay
+            }
+
+            function addMessageToChat(message) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${message.is_bot ? 'bot-message' : 'user-message'}`;
+                
+                const timestamp = new Date(message.timestamp).toLocaleTimeString();
+                
+                messageDiv.innerHTML = `
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="username">${message.username}</span>
+                            <span class="timestamp">${timestamp}</span>
+                        </div>
+                        <div class="message-text">${escapeHtml(message.content)}</div>
+                    </div>
+                `;
+                
+                chatMessages.appendChild(messageDiv);
+                scrollToBottom();
+            }
+
+            function showTypingIndicator() {
+                typingIndicator.style.display = 'flex';
+                scrollToBottom();
+            }
+
+            function hideTypingIndicator() {
+                typingIndicator.style.display = 'none';
+            }
+
+            function handleTypingIndicator() {
+                if (!isTyping) {
+                    isTyping = true;
+                }
+
+                clearTimeout(typingTimeout);
+                typingTimeout = setTimeout(() => {
+                    isTyping = false;
+                }, 1000);
+            }
+
+            function scrollToBottom() {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Bot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=4">
+</head>
+<body class="chat-body">
+    <div class="chat-container">
+        <!-- Header -->
+        <header class="chat-header">
+            <div class="header-left">
+                <h1>🤖 Chat Bot</h1>
+                <span class="status-indicator online">Online</span>
+            </div>
+            <div class="header-right">
+                <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+            </div>
+        </header>
+
+        <!-- Chat Messages Area -->
+        <div class="chat-messages" id="chatMessages">
+            <div class="welcome-message">
+                <h3>Welcome to Chat Bot!</h3>
+                <p>Start a conversation by typing a message below.</p>
+            </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <span class="typing-text">Bot is typing...</span>
+        </div>
+
+        <!-- Message Input Area -->
+        <div class="chat-input-area">
+            <div class="input-container">
+                <div class="input-actions">
+                    <button id="emojiBtn" class="btn-icon" title="Add Emoji">😊</button>
+                    <button id="fileBtn" class="btn-icon" title="Upload File">📎</button>
+                </div>
+                
+                <div class="message-input-container">
+                    <textarea 
+                        id="messageInput" 
+                        placeholder="Type your message here..." 
+                        rows="1"
+                        maxlength="1000"
+                    ></textarea>
+                    <button id="sendBtn" class="btn btn-primary send-btn">Send</button>
+                </div>
+            </div>
+            
+            <!-- File Upload Area -->
+            <div class="file-upload-area" id="fileUploadArea">
+                <div class="file-drop-zone" id="fileDropZone">
+                    <div class="drop-text">
+                        <span class="drop-icon">📁</span>
+                        <p>Drop files here or click to upload</p>
+                        <small>Max file size: 16MB • Supports PDF, DOCX, TXT</small>
+                    </div>
+                    <input type="file" id="fileInput" multiple style="display: none;" accept=".pdf,.docx,.doc,.txt,.rtf">
+                </div>
+            </div>
+            
+            <!-- Emoji Picker -->
+            <div class="emoji-picker" id="emojiPicker">
+                <div class="emoji-grid">
+                    <span class="emoji" data-emoji="😀">😀</span>
+                    <span class="emoji" data-emoji="😃">😃</span>
+                    <span class="emoji" data-emoji="😄">😄</span>
+                    <span class="emoji" data-emoji="😁">😁</span>
+                    <span class="emoji" data-emoji="😆">😆</span>
+                    <span class="emoji" data-emoji="😅">😅</span>
+                    <span class="emoji" data-emoji="😂">😂</span>
+                    <span class="emoji" data-emoji="🤣">🤣</span>
+                    <span class="emoji" data-emoji="😊">😊</span>
+                    <span class="emoji" data-emoji="😇">😇</span>
+                    <span class="emoji" data-emoji="🙂">🙂</span>
+                    <span class="emoji" data-emoji="🙃">🙃</span>
+                    <span class="emoji" data-emoji="😉">😉</span>
+                    <span class="emoji" data-emoji="😌">😌</span>
+                    <span class="emoji" data-emoji="😍">😍</span>
+                    <span class="emoji" data-emoji="🥰">🥰</span>
+                    <span class="emoji" data-emoji="😘">😘</span>
+                    <span class="emoji" data-emoji="😗">😗</span>
+                    <span class="emoji" data-emoji="😙">😙</span>
+                    <span class="emoji" data-emoji="😚">😚</span>
+                    <span class="emoji" data-emoji="😋">😋</span>
+                    <span class="emoji" data-emoji="😛">😛</span>
+                    <span class="emoji" data-emoji="😝">😝</span>
+                    <span class="emoji" data-emoji="😜">😜</span>
+                    <span class="emoji" data-emoji="🤪">🤪</span>
+                    <span class="emoji" data-emoji="🤨">🤨</span>
+                    <span class="emoji" data-emoji="🧐">🧐</span>
+                    <span class="emoji" data-emoji="🤓">🤓</span>
+                    <span class="emoji" data-emoji="😎">😎</span>
+                    <span class="emoji" data-emoji="🤩">🤩</span>
+                    <span class="emoji" data-emoji="🥳">🥳</span>
+                    <span class="emoji" data-emoji="😏">😏</span>
+                    <span class="emoji" data-emoji="😒">😒</span>
+                    <span class="emoji" data-emoji="😞">😞</span>
+                    <span class="emoji" data-emoji="😔">😔</span>
+                    <span class="emoji" data-emoji="😟">😟</span>
+                    <span class="emoji" data-emoji="😕">😕</span>
+                    <span class="emoji" data-emoji="🙁">🙁</span>
+                    <span class="emoji" data-emoji="☹️">☹️</span>
+                    <span class="emoji" data-emoji="😣">😣</span>
+                    <span class="emoji" data-emoji="😖">😖</span>
+                    <span class="emoji" data-emoji="😫">😫</span>
+                    <span class="emoji" data-emoji="😩">😩</span>
+                    <span class="emoji" data-emoji="🥺">🥺</span>
+                    <span class="emoji" data-emoji="😢">😢</span>
+                    <span class="emoji" data-emoji="😭">😭</span>
+                    <span class="emoji" data-emoji="😤">😤</span>
+                    <span class="emoji" data-emoji="😠">😠</span>
+                    <span class="emoji" data-emoji="😡">😡</span>
+                    <span class="emoji" data-emoji="🤬">🤬</span>
+                    <span class="emoji" data-emoji="🤯">🤯</span>
+                    <span class="emoji" data-emoji="😳">😳</span>
+                    <span class="emoji" data-emoji="🥵">🥵</span>
+                    <span class="emoji" data-emoji="🥶">🥶</span>
+                    <span class="emoji" data-emoji="😱">😱</span>
+                    <span class="emoji" data-emoji="😨">😨</span>
+                    <span class="emoji" data-emoji="😰">😰</span>
+                    <span class="emoji" data-emoji="😥">😥</span>
+                    <span class="emoji" data-emoji="😓">😓</span>
+                    <span class="emoji" data-emoji="🤗">🤗</span>
+                    <span class="emoji" data-emoji="🤔">🤔</span>
+                    <span class="emoji" data-emoji="🤭">🤭</span>
+                    <span class="emoji" data-emoji="🤫">🤫</span>
+                    <span class="emoji" data-emoji="🤥">🤥</span>
+                    <span class="emoji" data-emoji="😶">😶</span>
+                    <span class="emoji" data-emoji="😐">😐</span>
+                    <span class="emoji" data-emoji="😑">😑</span>
+                    <span class="emoji" data-emoji="😬">😬</span>
+                    <span class="emoji" data-emoji="🙄">🙄</span>
+                    <span class="emoji" data-emoji="😯">😯</span>
+                    <span class="emoji" data-emoji="😦">😦</span>
+                    <span class="emoji" data-emoji="😧">😧</span>
+                    <span class="emoji" data-emoji="😮">😮</span>
+                    <span class="emoji" data-emoji="😲">😲</span>
+                    <span class="emoji" data-emoji="🥱">🥱</span>
+                    <span class="emoji" data-emoji="😴">😴</span>
+                    <span class="emoji" data-emoji="🤤">🤤</span>
+                    <span class="emoji" data-emoji="😪">😪</span>
+                    <span class="emoji" data-emoji="😵">😵</span>
+                    <span class="emoji" data-emoji="🤐">🤐</span>
+                    <span class="emoji" data-emoji="🥴">🥴</span>
+                    <span class="emoji" data-emoji="🤢">🤢</span>
+                    <span class="emoji" data-emoji="🤮">🤮</span>
+                    <span class="emoji" data-emoji="🤧">🤧</span>
+                    <span class="emoji" data-emoji="😷">😷</span>
+                    <span class="emoji" data-emoji="🤒">🤒</span>
+                    <span class="emoji" data-emoji="🤕">🤕</span>
+                    <span class="emoji" data-emoji="🤑">🤑</span>
+                    <span class="emoji" data-emoji="🤠">🤠</span>
+                    <span class="emoji" data-emoji="😈">😈</span>
+                    <span class="emoji" data-emoji="👿">👿</span>
+                    <span class="emoji" data-emoji="👹">👹</span>
+                    <span class="emoji" data-emoji="👺">👺</span>
+                    <span class="emoji" data-emoji="🤡">🤡</span>
+                    <span class="emoji" data-emoji="💩">💩</span>
+                    <span class="emoji" data-emoji="👻">👻</span>
+                    <span class="emoji" data-emoji="💀">💀</span>
+                    <span class="emoji" data-emoji="☠️">☠️</span>
+                    <span class="emoji" data-emoji="👽">👽</span>
+                    <span class="emoji" data-emoji="👾">👾</span>
+                    <span class="emoji" data-emoji="🤖">🤖</span>
+                    <span class="emoji" data-emoji="🎃">🎃</span>
+                    <span class="emoji" data-emoji="😺">😺</span>
+                    <span class="emoji" data-emoji="😸">😸</span>
+                    <span class="emoji" data-emoji="😹">😹</span>
+                    <span class="emoji" data-emoji="😻">😻</span>
+                    <span class="emoji" data-emoji="😼">😼</span>
+                    <span class="emoji" data-emoji="😽">😽</span>
+                    <span class="emoji" data-emoji="🙀">🙀</span>
+                    <span class="emoji" data-emoji="😿">😿</span>
+                    <span class="emoji" data-emoji="😾">😾</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/fileUpload.js') }}"></script>
+</body>
+</html>

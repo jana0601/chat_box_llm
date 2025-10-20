@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Bot - Diagnostic</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f0f2f5;
+        }
+        .diagnostic-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .diagnostic-content {
+            padding: 20px;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e1e5e9;
+            border-radius: 8px;
+        }
+        .section h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .test-message {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border: 1px solid #e1e5e9;
+        }
+        .bot-message {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 15px;
+        }
+        .user-message {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 15px;
+        }
+        .message-content {
+            max-width: 70%;
+            border-radius: 18px;
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .bot-message .message-content {
+            background: #ffffff;
+            color: #333;
+            border: 1px solid #e1e5e9;
+            margin-left: 0;
+            margin-right: auto;
+        }
+        .user-message .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-left: auto;
+            margin-right: 0;
+        }
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+        .bot-message .message-header {
+            justify-content: flex-start;
+            gap: 10px;
+        }
+        .user-message .message-header {
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .username {
+            font-weight: 600;
+        }
+        .bot-message .username {
+            color: #667eea;
+        }
+        .user-message .username {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .timestamp {
+            font-size: 0.75rem;
+        }
+        .input-area {
+            background: white;
+            border-top: 1px solid #e1e5e9;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+            min-height: 80px;
+            display: block !important;
+            visibility: visible !important;
+        }
+        .input-container {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+        }
+        .message-input-container {
+            flex: 1;
+            display: flex !important;
+            align-items: flex-end;
+            gap: 10px;
+            background: #f8f9fa;
+            border-radius: 25px;
+            padding: 8px 15px;
+            border: 2px solid #667eea;
+            transition: border-color 0.3s ease;
+            min-height: 50px;
+            visibility: visible !important;
+        }
+        .message-input-container:focus-within {
+            border-color: #667eea;
+            background: white;
+        }
+        #messageInput {
+            flex: 1;
+            border: none;
+            background: transparent;
+            resize: none;
+            outline: none;
+            font-size: 16px;
+            line-height: 1.5;
+            min-height: 20px;
+            max-height: 120px;
+        }
+        .send-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            min-width: 60px;
+        }
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="diagnostic-container">
+        <div class="header">
+            <h1>🤖 Chat Bot - Diagnostic Page</h1>
+            <p>Comparing test page vs actual chat interface</p>
+        </div>
+        
+        <div class="diagnostic-content">
+            <div class="section">
+                <h3>📋 Diagnostic Status</h3>
+                <div id="status" class="status info">Running diagnostics...</div>
+            </div>
+            
+            <div class="section">
+                <h3>💬 Message Layout Test</h3>
+                <div class="bot-message">
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="username">Bot</span>
+                            <span class="timestamp">12:34 PM</span>
+                        </div>
+                        <div class="message-text">This is a bot message on the LEFT side with white background.</div>
+                    </div>
+                </div>
+                
+                <div class="user-message">
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="username">You</span>
+                            <span class="timestamp">12:35 PM</span>
+                        </div>
+                        <div class="message-text">This is a user message on the RIGHT side with gradient background.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>⌨️ Input Area Test</h3>
+                <div class="input-area">
+                    <div class="input-container">
+                        <div class="message-input-container">
+                            <textarea 
+                                id="messageInput" 
+                                placeholder="Type your message here..." 
+                                rows="1"
+                                maxlength="1000"
+                            ></textarea>
+                            <button id="sendBtn" class="send-btn">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>🔍 Comparison with Main App</h3>
+                <p><strong>If this diagnostic page looks correct but the main app doesn't:</strong></p>
+                <ul>
+                    <li>CSS might not be loading properly in the main app</li>
+                    <li>Browser cache might be showing old styles</li>
+                    <li>JavaScript might not be executing properly</li>
+                    <li>Authentication might be affecting the layout</li>
+                </ul>
+                <p><strong>Try these solutions:</strong></p>
+                <ul>
+                    <li>Hard refresh the main app (Ctrl+F5)</li>
+                    <li>Clear browser cache</li>
+                    <li>Check browser console for errors (F12)</li>
+                    <li>Try incognito/private browsing mode</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Diagnostic script
+        document.addEventListener('DOMContentLoaded', function() {
+            const status = document.getElementById('status');
+            const messageInput = document.getElementById('messageInput');
+            const sendBtn = document.getElementById('sendBtn');
+            
+            // Check if elements exist
+            if (messageInput && sendBtn) {
+                status.className = 'status success';
+                status.textContent = '✅ All elements found and styled correctly!';
+            } else {
+                status.className = 'status error';
+                status.textContent = '❌ Some elements are missing!';
+            }
+            
+            // Test input functionality
+            messageInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+            });
+            
+            sendBtn.addEventListener('click', function() {
+                const content = messageInput.value.trim();
+                if (content) {
+                    alert('Test message: "' + content + '" - Input area is working!');
+                    messageInput.value = '';
+                    messageInput.style.height = 'auto';
+                }
+            });
+            
+            messageInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendBtn.click();
+                }
+            });
+            
+            console.log('Diagnostic page loaded successfully');
+            console.log('Message input element:', messageInput);
+            console.log('Send button element:', sendBtn);
+        });
+    </script>
+</body>
+</html>

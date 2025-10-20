@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: white;
+        }
+        
+        .chat-header {
+            background: #075e54;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #e5ddd5;
+        }
+        
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .chat-input-area {
+            background: #f0f0f0;
+            border-top: 1px solid #e0e0e0;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .message-input-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            border-radius: 25px;
+            padding: 10px 15px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        #messageInput {
+            flex: 1;
+            border: none;
+            background: transparent;
+            resize: none;
+            outline: none;
+            font-size: 16px;
+            line-height: 1.4;
+            max-height: 100px;
+            min-height: 20px;
+        }
+        
+        .send-btn {
+            background: #075e54;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .send-btn:hover {
+            background: #128c7e;
+        }
+        
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            background: #075e54;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+        }
+        
+        .btn-icon:hover {
+            background: #128c7e;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <!-- Header -->
+        <header class="chat-header">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <span>🤖</span>
+                <h1>Chat Bot</h1>
+            </div>
+            <div style="font-size: 14px; opacity: 0.9;">● Online</div>
+        </header>
+
+        <!-- Chat Messages Area -->
+        <div class="chat-messages" id="chatMessages">
+            <div class="welcome-message">
+                <h3>Welcome to Chat Bot!</h3>
+                <p>Start a conversation by typing a message below.</p>
+            </div>
+        </div>
+
+        <!-- Message Input Area -->
+        <div class="chat-input-area">
+            <button class="btn-icon" title="Add Emoji">😊</button>
+            <button class="btn-icon" title="Upload File">📎</button>
+            
+            <div class="message-input-container">
+                <textarea 
+                    id="messageInput" 
+                    placeholder="Type your message here..." 
+                    rows="1"
+                    maxlength="1000"
+                ></textarea>
+                <button id="sendBtn" class="send-btn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Simple chat interface loaded');
+            
+            const messageInput = document.getElementById('messageInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const chatMessages = document.getElementById('chatMessages');
+            
+            console.log('Elements found:', {
+                messageInput: !!messageInput,
+                sendBtn: !!sendBtn,
+                chatMessages: !!chatMessages
+            });
+            
+            // Auto-resize textarea
+            messageInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+            });
+            
+            // Send message function
+            function sendMessage() {
+                const content = messageInput.value.trim();
+                if (!content) return;
+                
+                console.log('Sending message:', content);
+                
+                // Add user message to chat
+                const userMessageDiv = document.createElement('div');
+                userMessageDiv.style.cssText = `
+                    display: flex;
+                    justify-content: flex-end;
+                    margin-bottom: 15px;
+                `;
+                userMessageDiv.innerHTML = `
+                    <div style="
+                        max-width: 70%;
+                        background: #dcf8c6;
+                        color: #333;
+                        border-radius: 18px;
+                        padding: 12px 16px;
+                        border-bottom-right-radius: 4px;
+                        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+                    ">
+                        <div style="font-size: 12px; opacity: 0.7; margin-bottom: 5px; text-align: right;">
+                            You • ${new Date().toLocaleTimeString()}
+                        </div>
+                        <div>${content}</div>
+                    </div>
+                `;
+                chatMessages.appendChild(userMessageDiv);
+                
+                // Clear input
+                messageInput.value = '';
+                messageInput.style.height = 'auto';
+                
+                // Scroll to bottom
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                
+                // Send to server
+                fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ content: content })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Bot response:', data);
+                    if (data.success) {
+                        // Add bot message to chat
+                        const botMessageDiv = document.createElement('div');
+                        botMessageDiv.style.cssText = `
+                            display: flex;
+                            justify-content: flex-start;
+                            margin-bottom: 15px;
+                        `;
+                        botMessageDiv.innerHTML = `
+                            <div style="
+                                max-width: 70%;
+                                background: white;
+                                color: #333;
+                                border-radius: 18px;
+                                padding: 12px 16px;
+                                border-bottom-left-radius: 4px;
+                                box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+                            ">
+                                <div style="font-size: 12px; opacity: 0.7; margin-bottom: 5px;">
+                                    Bot • ${new Date().toLocaleTimeString()}
+                                </div>
+                                <div>${data.bot_message.content}</div>
+                            </div>
+                        `;
+                        chatMessages.appendChild(botMessageDiv);
+                        
+                        // Scroll to bottom
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                });
+            }
+            
+            // Send button click
+            sendBtn.addEventListener('click', sendMessage);
+            
+            // Enter key to send
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            console.log('Event listeners attached');
+        });
+    </script>
+</body>
+</html>
